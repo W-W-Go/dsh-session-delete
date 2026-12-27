@@ -1,0 +1,5 @@
+# pnpm 11 配置（package.json 的 pnpm 字段已不再被读取）
+# esbuild 是 tsdown 配置加载链（unconfig/importx）的依赖，批准其构建脚本（安装平台二进制），
+# 否则 ERR_PNPM_IGNORED_BUILDS 会让 install/run 以 exit 1 结束。
+allowBuilds:
+  esbuild: true
