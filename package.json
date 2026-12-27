@@ -31,8 +31,8 @@
     }
   },
   "scripts": {
-    "build": "tsdown",
-    "prepare": "tsdown"
+    "build": "tsdown && tsc -p tsconfig.controller.json",
+    "prepare": "tsdown && tsc -p tsconfig.controller.json"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.3.0",

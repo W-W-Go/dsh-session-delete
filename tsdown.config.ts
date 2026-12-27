@@ -4,9 +4,10 @@ const ID = '@w-w-go/dsh-session-delete'
 
 export default [
   {
-    // Host halves: tool/command/listener module + Remote controller.
-    // Type-checked (dts: true); @deepseek-ai deps resolve from devDependencies.
-    entry: ['src/index.ts', 'src/controller.ts'],
+    // Host main module: tool/command/cache-cleanup listener.
+    // (controller.ts is compiled separately by tsc — decorators aren't
+    // transformed by rolldown/oxc; see tsconfig.controller.json.)
+    entry: ['src/index.ts'],
     format: ['esm'],
     outDir: 'lib',
     dts: true,
@@ -14,8 +15,8 @@ export default [
   },
   {
     // Client half: sidebar context-menu contribution. No runtime imports
-    // (everything comes from the injected client context), so no platform
-    // module externals are needed. dts: false per the plugin-01 pattern.
+    // (everything comes from the injected client context). dts: false
+    // per the plugin-01 pattern.
     entry: { client: 'src/client/index.ts' },
     format: 'cjs',
     platform: 'browser',
