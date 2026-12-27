@@ -1,10 +1,14 @@
-# session-delete-plugin loader patch：插入会话永久删除工具行。
+# session-delete-plugin loader patch（v0.3.0）。
 #
-# 格式注意：insert 的值是条目**数组**（`- insert:` 后跟 `- id/name` 列表）；
-# 写成对象 `- insert: { id, name }` 会被安装校验拒绝（patch.insert?.forEach is not a function）。
+# 撞车防御：entry id 用 wwgo- 前缀（内部名，零使用成本），避免与未来官方
+# 会话删除功能抢注（01 号文件管理插件的教训：duplicate loader entry id）。
+# 用户面名字（/session-delete 命令、session_delete 工具、session.delete 菜单项）
+# 保持自然拼写 + 防御式注册——撞名即优雅让位（见 03 手册「撞车预案」）。
 #
-# 前提：会话持久化后端支持删除——默认 JSONL 后端（capabilities().delete = true）支持；
-# SQLite 后端不支持（deleteSession 会以 WorkspaceSessionDeleteUnsupportedError 拒绝）。
+# 格式注意：insert 的值是条目数组（踩坑⑯）。
+# 前提：会话持久化后端支持删除——JSONL 后端支持；SQLite 后端不支持。
 - insert:
-    - id: tool-session-delete
+    - id: wwgo-session-delete-tool
       name: '@w-w-go/dsh-session-delete'
+    - id: wwgo-session-delete-controller
+      name: '@w-w-go/dsh-session-delete/controller'
