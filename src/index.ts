@@ -130,6 +130,10 @@ export function apply(ctx: Context): void {
       definitionId: brandString<CommandDefinitionId>('@w-w-go/dsh-session-delete'),
       name: 'session-delete',
       description: 'Permanently delete a session by ID (irreversible)',
+      // input 声明是带参数命令的开关：没有它，客户端 matchEnter 对「带参数的行」
+      // 直接放行给模型（踩坑⑰——见笔记库开发指南）；声明后菜单选中进入 claim
+      // 模式待填参数，带参数回车也走分发。
+      input: { hint: '<session-id>' },
       handler: (invocation: CommandInvocation) => executeDelete(ctx, invocation),
     })
   }, 'session-delete command lifecycle')
