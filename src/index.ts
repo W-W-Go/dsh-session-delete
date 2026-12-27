@@ -1,9 +1,9 @@
 /**
- * session-delete —— DSH 会话永久删除工具（自研插件 03）。
+ * session-delete —— DSH 会话永久删除插件（自研插件 03）。
  *
- * 把官方核心 API `ctx.workspaceRegistry.deleteSession()` 包装为模型工具
- * `session_delete`：永久删除一个会话连同其 subagent / 侧边对话后代，
- * 移除已存储历史与全部注册表引用。不可逆。
+ * 把官方核心 API `ctx.workspaceRegistry.deleteSession()` 包装为两个入口：
+ * - 模型工具 `session_delete`：agent 调用，用户明确要求删除指定会话时使用
+ * - 人用命令 `/session-delete <session-id>`：用户在输入框直接敲（v0.2.0 新增）
  *
  * API 语义见 dsh-workspace README（删除顺序、写锁、失败语义、已知限制）；
  * 开发规范见 Obsidian `DSH配置/DSH 自研插件开发指南`。
@@ -11,6 +11,8 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
+import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
+import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/types'
 import { HarnessError } from '@deepseek-ai/dsh-error'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
@@ -18,12 +20,50 @@ import type {} from '@deepseek-ai/dsh-workspace'
 
 /** Cordis plugin name. */
 export const name = 'tool-session-delete'
-/** Services used by the session deletion tool. */
-export const inject: string[] = ['tools', 'workspaceRegistry']
+/** Services used by the session deletion tool and command. */
+export const inject: string[] = ['tools', 'workspaceRegistry', 'commands']
+
+const USAGE = 'Usage: /session-delete <session-id> — copy the ID by right-clicking the session in the sidebar.'
+
+/** Translate deletion failures into actionable human-only outcomes. */
+function friendlyDeleteFailure(id: SessionId, error: unknown): CommandResult {
+  const errorName = error instanceof Error ? error.name : ''
+  const message = error instanceof Error ? error.message : String(error)
+  switch (errorName) {
+    case 'SessionAlreadyOwnedError':
+      return { kind: 'error', text: `Cannot delete session '${id}': the running DSH app holds it warm (active write handle). Restart DSH, then delete again. [${message}]` }
+    case 'WorkspaceUnknownSessionError':
+      return { kind: 'error', text: `Session not found: '${id}'. Copy the ID again (right-click the session → Copy Session ID). [${message}]` }
+    case 'WorkspaceSessionDeleteOriginError':
+      return { kind: 'error', text: `Cannot delete '${id}' alone: a subagent is deleted only with the session that created it. [${message}]` }
+    case 'WorkspaceSessionDeleteUnsupportedError':
+      return { kind: 'error', text: `The session persistence backend does not support deletion. [${message}]` }
+    case 'WorkspaceSessionReleaseTimeoutError':
+      return { kind: 'error', text: `Releasing session '${id}' did not finish in time; its work is still stopping — wait a moment and try again. [${message}]` }
+    default:
+      return { kind: 'error', text: `Deletion failed: ${message}` }
+  }
+}
+
+/** Execute one `/session-delete <id>` request over the official registry API. */
+async function executeDelete(ctx: Context, invocation: CommandInvocation): Promise<CommandResult> {
+  const raw = invocation.rawInput.trim()
+  if (raw.length === 0) return { kind: 'error', text: USAGE }
+  const id = brandString<SessionId>(raw.split(/\s+/)[0])
+  if (id === invocation.agent.id) {
+    return { kind: 'error', text: 'Cannot delete the session you are typing in — open another session and delete this one from there.' }
+  }
+  try {
+    const deleted = await ctx.workspaceRegistry.deleteSession(id)
+    return { kind: 'success', text: `Deleted session(s): ${deleted.join(', ')}` }
+  } catch (error: unknown) {
+    return friendlyDeleteFailure(id, error)
+  }
+}
 
 /**
- * Register the permanent session deletion tool for a Web composition.
- * @param ctx - context providing the tool registry and the Workspace registry.
+ * Register the permanent session deletion tool and command for a Web composition.
+ * @param ctx - context providing the tool registry, command registry, and the Workspace registry.
  */
 export function apply(ctx: Context): void {
   ctx.tools.register(defineTool({
@@ -84,4 +124,13 @@ export function apply(ctx: Context): void {
       }
     },
   }))
+
+  ctx.effect(function* () {
+    yield ctx.commands.register({
+      definitionId: brandString<CommandDefinitionId>('@w-w-go/dsh-session-delete'),
+      name: 'session-delete',
+      description: 'Permanently delete a session by ID (irreversible)',
+      handler: (invocation: CommandInvocation) => executeDelete(ctx, invocation),
+    })
+  }, 'session-delete command lifecycle')
 }
