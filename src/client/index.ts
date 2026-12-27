@@ -93,7 +93,9 @@ async function performDelete(ctx: ClientContext, sessionId: string): Promise<voi
   }
   const controller = new AbortController()
   try {
-    const wire = await connection.rpc.call('/api', DELETE_ENDPOINT, { args: [sessionId] }, controller.signal)
+    // wire 约定（dsh-api-gateway srcDescriptor）：args 是 plain-object，键 = 参数 wire 名
+    // （= TS 参数名）；末尾 signal 参数是取消句柄，由网关自附，不用传。
+    const wire = await connection.rpc.call('/api', DELETE_ENDPOINT, { args: { sessionId } }, controller.signal)
     if (!wire.ok) {
       const error = wire.error as { readonly message?: string } | undefined
       report(error?.message ?? t('delete.failed'))

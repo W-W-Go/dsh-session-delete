@@ -1,6 +1,6 @@
 {
   "name": "@w-w-go/dsh-session-delete",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Permanent session deletion for DeepSeek Harness: session_delete tool, /session-delete command, and a sidebar context-menu entry over the official workspaceRegistry.deleteSession API",
   "license": "MIT",
   "type": "module",
