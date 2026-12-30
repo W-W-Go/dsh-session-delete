@@ -12,7 +12,6 @@
  * （消幽灵条目）→ 失败 alert + console 双通道报错。
  *
  * 防御式注册：菜单 id 被未来官方功能抢占时优雅让位。
- * 撞车预案见 Obsidian `DSH配置/03-会话删除插件`。
  */
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 

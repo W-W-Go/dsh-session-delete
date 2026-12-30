@@ -3,7 +3,7 @@
 # 撞车防御：entry id 用 wwgo- 前缀（内部名，零使用成本），避免与未来官方
 # 会话删除功能抢注（01 号文件管理插件的教训：duplicate loader entry id）。
 # 用户面名字（/session-delete 命令、session_delete 工具、session.delete 菜单项）
-# 保持自然拼写 + 防御式注册——撞名即优雅让位（见 03 手册「撞车预案」）。
+# 保持自然拼写 + 防御式注册——撞名即优雅让位。
 #
 # 格式注意：insert 的值是条目数组（踩坑⑯）。
 # 前提：会话持久化后端支持删除——JSONL 后端支持；SQLite 后端不支持。

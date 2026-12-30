@@ -1,5 +1,5 @@
 /**
- * session-delete —— DSH 会话永久删除插件（自研插件 03）host 主模块。
+ * session-delete —— DSH 会话永久删除插件 host 主模块。
  *
  * v0.3.0 入口：
  * - 模型工具 `session_delete`（agent 层）
@@ -11,7 +11,6 @@
  * 不让整个插件挂掉——撞名即意味着官方同功能已就位，本插件该退休了。
  *
  * 删除逻辑唯一实现在 delete-core.ts（三个入口共用）。
- * 规范见 Obsidian `DSH配置/DSH 自研插件开发指南`；缺口与撞车预案见 `DSH配置/03-会话删除插件`。
  */
 
 import type { Context } from '@deepseek-ai/cordis'
@@ -42,7 +41,7 @@ function cleanupProjectionCache(sessionIds: readonly string[]): void {
       rmSync(join(dir, `${id}.json`), { force: true })
     } catch {
       // A missing or locked file must never break the deletion flow; the
-      // residue is inert and can be cleaned manually (see vault note 03).
+      // residue is inert and can be cleaned manually.
     }
   }
 }
